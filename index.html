@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Rock Paper Scissors Race</title>
+<title>RPS Race</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -14,25 +14,24 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 16px;
+    padding: 12px;
   }
   .container {
-    background: rgba(0,0,0,0.8);
+    background: rgba(0,0,0,0.82);
     border-radius: 20px;
-    padding: 20px;
-    max-width: 520px;
+    padding: 18px;
+    max-width: 560px;
     width: 100%;
     text-align: center;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
   }
-  h1 { font-size: 1.8em; margin-bottom: 4px; }
-  .subtitle { opacity: 0.75; margin-bottom: 16px; font-size: 0.9em; }
+  h1 { font-size: 1.7em; margin-bottom: 4px; }
+  .subtitle { opacity: 0.75; margin-bottom: 14px; font-size: 0.9em; }
   .screen { display: none; }
   .screen.active { display: block; }
-  input, button {
+  button, select {
     width: 100%;
     padding: 12px;
-    margin: 7px 0;
+    margin: 6px 0;
     border: none;
     border-radius: 12px;
     font-size: 1em;
@@ -41,63 +40,68 @@
   button:hover { background: #ff4757; }
   button.secondary { background: #4ecdc4; }
   button.secondary:hover { background: #45b7aa; }
-  .choices { display: flex; justify-content: center; gap: 12px; margin: 14px 0; flex-wrap: wrap; }
+  .choices { display: flex; justify-content: center; gap: 10px; margin: 12px 0; flex-wrap: wrap; }
   .choice {
-    font-size: 2.8em; width: 90px; height: 90px;
+    font-size: 2.6em; width: 85px; height: 85px;
     background: #2d3436; border-radius: 16px;
     display: flex; align-items: center; justify-content: center;
     cursor: pointer;
   }
-  .choice:hover { background: #636e72; transform: scale(1.06); }
-  .scoreboard { font-size: 1.15em; margin: 10px 0; }
-  .result { font-size: 1.3em; margin: 10px 0; min-height: 36px; font-weight: 600; }
-  .hands { display: flex; justify-content: space-around; font-size: 3.5em; margin: 10px 0; }
+  .choice:hover { background: #636e72; transform: scale(1.05); }
+  .scoreboard { font-size: 1.1em; margin: 8px 0; }
+  .result { font-size: 1.25em; margin: 8px 0; min-height: 32px; font-weight: 600; }
+  .hands { display: flex; justify-content: space-around; font-size: 3.2em; margin: 8px 0; }
 
   .track {
-    background: #1a1a2e;
+    background: #111;
     border: 3px solid #444;
     border-radius: 12px;
-    height: 90px;
-    margin: 12px 0;
+    margin: 10px 0;
     position: relative;
     overflow: hidden;
   }
   .lane {
-    height: 50%;
+    height: 42px;
     position: relative;
-    border-bottom: 1px dashed #555;
+    border-bottom: 1px dashed #333;
   }
   .lane:last-child { border-bottom: none; }
   .car {
     position: absolute;
-    top: 8px;
-    left: 8px;
-    font-size: 1.8em;
-    transition: left 0.6s ease;
+    top: 6px;
+    left: 6px;
+    font-size: 1.6em;
+    transition: left 0.8s cubic-bezier(0.25, 0.8, 0.25, 1);
   }
   .finish {
     position: absolute;
     right: 0; top: 0; bottom: 0;
-    width: 12px;
-    background: repeating-linear-gradient(#fff, #fff 6px, #000 6px, #000 12px);
+    width: 14px;
+    background: repeating-linear-gradient(45deg, #fff, #fff 4px, #000 4px, #000 8px);
   }
-  .info { background: rgba(255,255,255,0.1); padding: 10px; border-radius: 10px; margin: 10px 0; }
-  .note { font-size: 0.8em; opacity: 0.7; margin-top: 12px; }
+  .distance-select { margin: 8px 0; }
 </style>
 </head>
 <body>
 <div class="container">
   <h1>🏁 RPS Race</h1>
-  <p class="subtitle">Win rounds → move your car forward</p>
+  <p class="subtitle">Win rounds → cars move forward</p>
 
   <div class="screen active" id="home">
+    <div class="distance-select">
+      <label>Race Distance:</label>
+      <select id="distance">
+        <option value="short">Short (fast)</option>
+        <option value="medium" selected>Medium</option>
+        <option value="long">Long</option>
+      </select>
+    </div>
     <button onclick="startSingle()">Play vs Computer</button>
-    <button class="secondary" onclick="showOnline()">Online Tournament</button>
-    <p class="note">Cars move when you win points</p>
+    <button class="secondary" onclick="alert('Online coming soon — Firebase optional')">Online Tournament</button>
   </div>
 
   <div class="screen" id="single">
-    <div class="track">
+    <div class="track" id="track">
       <div class="lane"><div class="car" id="youCar">🚗</div></div>
       <div class="lane"><div class="car" id="compCar">🚙</div></div>
       <div class="finish"></div>
@@ -118,25 +122,28 @@
     <button class="secondary" onclick="resetSingle()">Reset</button>
     <button onclick="showHome()">Menu</button>
   </div>
-
-  <div class="screen" id="online">
-    <div class="info">Online needs Firebase config (optional)</div>
-    <button onclick="showHome()">Back to Single Player</button>
-  </div>
 </div>
 
 <script>
 let youScore = 0, compScore = 0;
-const WIN_DISTANCE = 380;
+let winDistance = 500;
+let pixelsPerPoint = 22;
 
 function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
 }
 function showHome() { show('home'); }
-function showOnline() { show('online'); }
+
+function setDistance() {
+  const d = document.getElementById('distance').value;
+  if (d === 'short') { winDistance = 320; pixelsPerPoint = 28; }
+  else if (d === 'medium') { winDistance = 520; pixelsPerPoint = 22; }
+  else { winDistance = 780; pixelsPerPoint = 16; }
+}
 
 function startSingle() {
+  setDistance();
   youScore = 0; compScore = 0;
   updateCars();
   updateScore();
@@ -152,14 +159,14 @@ function updateScore() {
 }
 
 function updateCars() {
-  const youPos = Math.min(WIN_DISTANCE, youScore * 28);
-  const compPos = Math.min(WIN_DISTANCE, compScore * 28);
+  const youPos = Math.min(winDistance, youScore * pixelsPerPoint);
+  const compPos = Math.min(winDistance, compScore * pixelsPerPoint);
   document.getElementById('youCar').style.left = youPos + 'px';
   document.getElementById('compCar').style.left = compPos + 'px';
 
-  if (youScore >= 12 || compScore >= 12) {
-    const winner = youScore > compScore ? "You" : "Computer";
-    document.getElementById('singleResult').textContent = winner + " wins the race! 🏁";
+  if (youPos >= winDistance || compPos >= winDistance) {
+    const winner = youScore >= compScore ? "You" : "Computer";
+    document.getElementById('singleResult').textContent = winner + " reaches the finish! 🏁";
   }
 }
 
@@ -173,17 +180,17 @@ function playSingle(choice) {
 
   if (choice === comp) {
     youScore += 1; compScore += 1;
-    document.getElementById('singleResult').textContent = 'Draw! Both move a little';
+    document.getElementById('singleResult').textContent = 'Draw — both move a little';
   } else if (
     (choice==='rock' && comp==='scissors') ||
     (choice==='paper' && comp==='rock') ||
     (choice==='scissors' && comp==='paper')
   ) {
     youScore += 2;
-    document.getElementById('singleResult').textContent = 'You win! Car moves forward 🚗';
+    document.getElementById('singleResult').textContent = 'You win! 🚗';
   } else {
     compScore += 2;
-    document.getElementById('singleResult').textContent = 'Computer wins!';
+    document.getElementById('singleResult').textContent = 'Computer wins';
   }
   updateScore();
   updateCars();
@@ -193,7 +200,7 @@ function resetSingle() {
   youScore = 0; compScore = 0;
   updateCars();
   updateScore();
-  document.getElementById('singleResult').textContent = 'Reset!';
+  document.getElementById('singleResult').textContent = 'Reset';
 }
 
 showHome();
