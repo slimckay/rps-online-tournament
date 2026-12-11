@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RPS Race</title>
+<title>RPS Collection</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -20,20 +20,20 @@
     background: rgba(0,0,0,0.82);
     border-radius: 20px;
     padding: 18px;
-    max-width: 560px;
+    max-width: 520px;
     width: 100%;
     text-align: center;
   }
-  h1 { font-size: 1.7em; margin-bottom: 4px; }
+  h1 { font-size: 1.6em; margin-bottom: 4px; }
   .subtitle { opacity: 0.75; margin-bottom: 14px; font-size: 0.9em; }
   .screen { display: none; }
   .screen.active { display: block; }
-  button, select {
+  button, select, input {
     width: 100%;
-    padding: 12px;
-    margin: 6px 0;
+    padding: 11px;
+    margin: 5px 0;
     border: none;
-    border-radius: 12px;
+    border-radius: 10px;
     font-size: 1em;
   }
   button { background: #ff6b6b; color: white; cursor: pointer; font-weight: 600; }
@@ -42,92 +42,72 @@
   button.secondary:hover { background: #45b7aa; }
   .choices { display: flex; justify-content: center; gap: 10px; margin: 12px 0; flex-wrap: wrap; }
   .choice {
-    font-size: 2.6em; width: 85px; height: 85px;
-    background: #2d3436; border-radius: 16px;
+    font-size: 2.5em; width: 80px; height: 80px;
+    background: #2d3436; border-radius: 14px;
     display: flex; align-items: center; justify-content: center;
     cursor: pointer;
   }
-  .choice:hover { background: #636e72; transform: scale(1.05); }
-  .scoreboard { font-size: 1.1em; margin: 8px 0; }
-  .result { font-size: 1.25em; margin: 8px 0; min-height: 32px; font-weight: 600; }
-  .hands { display: flex; justify-content: space-around; font-size: 3.2em; margin: 8px 0; }
-
-  .track {
-    background: #111;
-    border: 3px solid #444;
-    border-radius: 12px;
-    margin: 10px 0;
-    position: relative;
-    overflow: hidden;
-  }
-  .lane {
-    height: 42px;
-    position: relative;
-    border-bottom: 1px dashed #333;
-  }
-  .lane:last-child { border-bottom: none; }
-  .car {
-    position: absolute;
-    top: 6px;
-    left: 6px;
-    font-size: 1.6em;
-    transition: left 0.8s cubic-bezier(0.25, 0.8, 0.25, 1);
-  }
-  .finish {
-    position: absolute;
-    right: 0; top: 0; bottom: 0;
-    width: 14px;
-    background: repeating-linear-gradient(45deg, #fff, #fff 4px, #000 4px, #000 8px);
-  }
-  .distance-select { margin: 8px 0; }
+  .choice:hover { background: #636e72; }
+  .scoreboard { font-size: 1.05em; margin: 8px 0; }
+  .result { font-size: 1.2em; margin: 8px 0; min-height: 30px; font-weight: 600; }
+  .hands { display: flex; justify-content: space-around; font-size: 3em; margin: 8px 0; }
+  .track { background: #111; border: 3px solid #444; border-radius: 10px; margin: 8px 0; position: relative; overflow: hidden; }
+  .lane { height: 38px; position: relative; border-bottom: 1px dashed #333; }
+  .car { position: absolute; top: 5px; left: 6px; font-size: 1.5em; transition: left 0.7s ease; }
+  .finish { position: absolute; right: 0; top: 0; bottom: 0; width: 12px; background: repeating-linear-gradient(45deg,#fff,#fff 4px,#000 4px,#000 8px); }
+  .ttt { display: grid; grid-template-columns: repeat(3, 70px); gap: 6px; justify-content: center; margin: 12px 0; }
+  .cell { width: 70px; height: 70px; background: #2d3436; border-radius: 8px; font-size: 2em; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .cell:hover { background: #636e72; }
+  .note { font-size: 0.8em; opacity: 0.7; margin-top: 8px; }
 </style>
 </head>
 <body>
 <div class="container">
-  <h1>🏁 RPS Race</h1>
-  <p class="subtitle">Win rounds → cars move forward</p>
+  <h1>✊️ RPS Collection</h1>
+  <p class="subtitle">Points • Race • Local • Bonuses</p>
 
   <div class="screen active" id="home">
-    <div class="distance-select">
-      <label>Race Distance:</label>
-      <select id="distance">
-        <option value="short">Short (fast)</option>
-        <option value="medium" selected>Medium</option>
-        <option value="long">Long</option>
-      </select>
-    </div>
     <button onclick="startSingle()">Play vs Computer</button>
-    <button class="secondary" onclick="alert('Online coming soon — Firebase optional')">Online Tournament</button>
+    <button class="secondary" onclick="startLocal()">Local 2-Player</button>
+    <button onclick="startTTT()">RPS Turn Decider (Tic-Tac-Toe)</button>
+    <label style="display:block; margin:8px 0;"><input type="checkbox" id="raceToggle" checked> Enable Race Track</label>
+    <label style="display:block;"><input type="checkbox" id="reactionToggle"> Enable Reaction Bonus</label>
+    <p class="note">Win streak bonus is always on (3 in a row = +1 extra)</p>
   </div>
 
-  <div class="screen" id="single">
-    <div class="track" id="track">
-      <div class="lane"><div class="car" id="youCar">🚗</div></div>
-      <div class="lane"><div class="car" id="compCar">🚙</div></div>
+  <div class="screen" id="rps">
+    <div class="track" id="track" style="display:none;">
+      <div class="lane"><div class="car" id="p1Car">🚗</div></div>
+      <div class="lane"><div class="car" id="p2Car">🚙</div></div>
       <div class="finish"></div>
     </div>
-    <div class="scoreboard">
-      You: <span id="youScore">0</span> &nbsp;|&nbsp; Computer: <span id="compScore">0</span>
-    </div>
+    <div class="scoreboard" id="scoreboard">You: 0 | Computer: 0</div>
     <div class="hands">
-      <div id="youHand">?</div>
-      <div id="compHand">?</div>
+      <div id="hand1">?</div>
+      <div id="hand2">?</div>
     </div>
-    <div class="result" id="singleResult">Choose!</div>
-    <div class="choices">
-      <div class="choice" onclick="playSingle('rock')">✊️</div>
-      <div class="choice" onclick="playSingle('paper')">✋️</div>
-      <div class="choice" onclick="playSingle('scissors')">✌️</div>
+    <div class="result" id="result">Choose!</div>
+    <div class="choices" id="choices">
+      <div class="choice" onclick="play('rock')">✊️</div>
+      <div class="choice" onclick="play('paper')">✋️</div>
+      <div class="choice" onclick="play('scissors')">✌️</div>
     </div>
-    <button class="secondary" onclick="resetSingle()">Reset</button>
-    <button onclick="showHome()">Menu</button>
+    <button id="reactionBtn" style="display:none; background:#f9ca24; color:#000;" onclick="reactionClick()">CLICK FAST!</button>
+    <button class="secondary" onclick="showHome()">Menu</button>
+  </div>
+
+  <div class="screen" id="ttt">
+    <div class="result" id="tttStatus">Play RPS to decide first turn</div>
+    <div class="ttt" id="board"></div>
+    <button class="secondary" onclick="showHome()">Menu</button>
   </div>
 </div>
 
 <script>
-let youScore = 0, compScore = 0;
-let winDistance = 500;
-let pixelsPerPoint = 22;
+let mode = 'single';
+let p1Score = 0, p2Score = 0;
+let p1Streak = 0, p2Streak = 0;
+let raceOn = true, reactionOn = false;
 
 function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -135,72 +115,122 @@ function show(id) {
 }
 function showHome() { show('home'); }
 
-function setDistance() {
-  const d = document.getElementById('distance').value;
-  if (d === 'short') { winDistance = 320; pixelsPerPoint = 28; }
-  else if (d === 'medium') { winDistance = 520; pixelsPerPoint = 22; }
-  else { winDistance = 780; pixelsPerPoint = 16; }
+function startSingle() {
+  mode = 'single';
+  resetScores();
+  raceOn = document.getElementById('raceToggle').checked;
+  reactionOn = document.getElementById('reactionToggle').checked;
+  document.getElementById('track').style.display = raceOn ? 'block' : 'none';
+  updateScore();
+  show('rps');
 }
 
-function startSingle() {
-  setDistance();
-  youScore = 0; compScore = 0;
-  updateCars();
+function startLocal() {
+  mode = 'local';
+  resetScores();
+  raceOn = document.getElementById('raceToggle').checked;
+  reactionOn = document.getElementById('reactionToggle').checked;
+  document.getElementById('track').style.display = raceOn ? 'block' : 'none';
   updateScore();
-  document.getElementById('youHand').textContent = '?';
-  document.getElementById('compHand').textContent = '?';
-  document.getElementById('singleResult').textContent = 'Choose!';
-  show('single');
+  document.getElementById('result').textContent = 'Player 1 choose (then Player 2 enters in prompt)';
+  show('rps');
+}
+
+function resetScores() {
+  p1Score = 0; p2Score = 0;
+  p1Streak = 0; p2Streak = 0;
+  document.getElementById('hand1').textContent = '?';
+  document.getElementById('hand2').textContent = '?';
+  document.getElementById('reactionBtn').style.display = 'none';
 }
 
 function updateScore() {
-  document.getElementById('youScore').textContent = youScore;
-  document.getElementById('compScore').textContent = compScore;
-}
-
-function updateCars() {
-  const youPos = Math.min(winDistance, youScore * pixelsPerPoint);
-  const compPos = Math.min(winDistance, compScore * pixelsPerPoint);
-  document.getElementById('youCar').style.left = youPos + 'px';
-  document.getElementById('compCar').style.left = compPos + 'px';
-
-  if (youPos >= winDistance || compPos >= winDistance) {
-    const winner = youScore >= compScore ? "You" : "Computer";
-    document.getElementById('singleResult').textContent = winner + " reaches the finish! 🏁";
+  const p2Name = mode === 'single' ? 'Computer' : 'Player 2';
+  document.getElementById('scoreboard').textContent = `P1: ${p1Score} | ${p2Name}: ${p2Score}`;
+  if (raceOn) {
+    document.getElementById('p1Car').style.left = Math.min(480, p1Score * 18) + 'px';
+    document.getElementById('p2Car').style.left = Math.min(480, p2Score * 18) + 'px';
   }
 }
 
-function playSingle(choice) {
-  const options = ['rock','paper','scissors'];
-  const comp = options[Math.floor(Math.random()*3)];
-  const icons = { rock:'✊️', paper:'✋️', scissors:'✌️' };
-
-  document.getElementById('youHand').textContent = icons[choice];
-  document.getElementById('compHand').textContent = icons[comp];
-
-  if (choice === comp) {
-    youScore += 1; compScore += 1;
-    document.getElementById('singleResult').textContent = 'Draw — both move a little';
-  } else if (
-    (choice==='rock' && comp==='scissors') ||
-    (choice==='paper' && comp==='rock') ||
-    (choice==='scissors' && comp==='paper')
-  ) {
-    youScore += 2;
-    document.getElementById('singleResult').textContent = 'You win! 🚗';
+function play(choice) {
+  let oppChoice;
+  if (mode === 'single') {
+    const opts = ['rock','paper','scissors'];
+    oppChoice = opts[Math.floor(Math.random()*3)];
   } else {
-    compScore += 2;
-    document.getElementById('singleResult').textContent = 'Computer wins';
+    oppChoice = prompt("Player 2, enter rock, paper or scissors:") || 'rock';
+    oppChoice = oppChoice.toLowerCase().trim();
+    if (!['rock','paper','scissors'].includes(oppChoice)) oppChoice = 'rock';
+  }
+
+  const icons = { rock:'✊️', paper:'✋️', scissors:'✌️' };
+  document.getElementById('hand1').textContent = icons[choice];
+  document.getElementById('hand2').textContent = icons[oppChoice];
+
+  if (choice === oppChoice) {
+    p1Score += 1; p2Score += 1;
+    p1Streak = 0; p2Streak = 0;
+    document.getElementById('result').textContent = 'Draw! Both +1';
+  } else if ((choice==='rock'&&oppChoice==='scissors')||(choice==='paper'&&oppChoice==='rock')||(choice==='scissors'&&oppChoice==='paper')) {
+    p1Score += 2; p1Streak++; p2Streak = 0;
+    document.getElementById('result').textContent = 'Player 1 wins! +2';
+    if (p1Streak >= 3) { p1Score += 1; document.getElementById('result').textContent += ' (Streak +1!)'; p1Streak = 0; }
+  } else {
+    p2Score += 2; p2Streak++; p1Streak = 0;
+    document.getElementById('result').textContent = (mode==='single'?'Computer':'Player 2') + ' wins! +2';
+    if (p2Streak >= 3) { p2Score += 1; document.getElementById('result').textContent += ' (Streak +1!)'; p2Streak = 0; }
   }
   updateScore();
-  updateCars();
+
+  if (reactionOn) {
+    document.getElementById('reactionBtn').style.display = 'block';
+    setTimeout(() => document.getElementById('reactionBtn').style.display = 'none', 1800);
+  }
 }
 
-function resetSingle() {
-  youScore = 0; compScore = 0;
-  updateCars();
+function reactionClick() {
+  p1Score += 1;
+  document.getElementById('reactionBtn').style.display = 'none';
+  document.getElementById('result').textContent += ' + Reaction bonus!';
   updateScore();
-  document.getElementById('singleResult').textContent = 'Reset';
+}
+
+let board = Array(9).fill('');
+let tttTurn = 'X';
+function startTTT() {
+  board = Array(9).fill('');
+  tttTurn = 'X';
+  renderBoard();
+  document.getElementById('tttStatus').textContent = 'X goes first (use RPS outside to decide who is X)';
+  show('ttt');
+}
+function renderBoard() {
+  const b = document.getElementById('board');
+  b.innerHTML = '';
+  board.forEach((cell, i) => {
+    const div = document.createElement('div');
+    div.className = 'cell';
+    div.textContent = cell;
+    div.onclick = () => makeMove(i);
+    b.appendChild(div);
+  });
+}
+function makeMove(i) {
+  if (board[i] || checkWin()) return;
+  board[i] = tttTurn;
+  tttTurn = tttTurn === 'X' ? 'O' : 'X';
+  renderBoard();
+  const w = checkWin();
+  if (w) document.getElementById('tttStatus').textContent = w + ' wins!';
+  else if (!board.includes('')) document.getElementById('tttStatus').textContent = 'Draw!';
+}
+function checkWin() {
+  const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  for (let l of lines) {
+    if (board[l[0]] && board[l[0]] === board[l[1]] && board[l[0]] === board[l[2]]) return board[l[0]];
+  }
+  return null;
 }
 
 showHome();
