@@ -7,93 +7,162 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    font-family: system-ui, -apple-system, sans-serif;
-    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
-    color: white;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    background: linear-gradient(160deg, #0c1222, #1a2a4a 50%, #0f3460);
+    color: #f0f4ff;
     min-height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 12px;
+    padding: 16px;
   }
   .container {
-    background: rgba(0,0,0,0.85);
-    border-radius: 20px;
-    padding: 20px;
-    max-width: 500px;
+    background: rgba(10, 15, 30, 0.92);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 24px;
+    padding: 24px 20px;
+    max-width: 480px;
     width: 100%;
     text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
   }
-  h1 { font-size: 1.7em; margin-bottom: 6px; }
-  .subtitle { opacity: 0.75; margin-bottom: 16px; }
+  h1 { font-size: 1.75em; margin-bottom: 4px; letter-spacing: -0.5px; }
+  .subtitle { opacity: 0.65; margin-bottom: 18px; font-size: 0.92em; }
   .screen { display: none; }
   .screen.active { display: block; }
   button, select, input {
     width: 100%;
-    padding: 12px;
+    padding: 13px 16px;
     margin: 6px 0;
     border: none;
-    border-radius: 10px;
+    border-radius: 12px;
     font-size: 1em;
+    font-weight: 600;
   }
-  button { background: #ff6b6b; color: white; cursor: pointer; font-weight: 600; }
-  button:hover { background: #ff4757; }
-  button.secondary { background: #4ecdc4; }
-  button.secondary:hover { background: #45b7aa; }
-  .choices { display: flex; justify-content: center; gap: 12px; margin: 14px 0; }
-  .choice {
-    font-size: 2.6em; width: 85px; height: 85px;
-    background: #2d3436; border-radius: 16px;
-    display: flex; align-items: center; justify-content: center;
+  button {
+    background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+    color: white;
     cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.2s;
   }
-  .choice:hover { background: #636e72; }
-  .scoreboard { font-size: 1.1em; margin: 10px 0; line-height: 1.4; }
-  .result { font-size: 1.25em; margin: 10px 0; min-height: 36px; font-weight: 600; }
-  .hands { display: flex; justify-content: space-around; font-size: 3.2em; margin: 10px 0; }
-  .track { background: #111; border: 3px solid #444; border-radius: 12px; margin: 10px 0; position: relative; overflow: hidden; min-height: 80px; }
-  .lane { height: 38px; position: relative; border-bottom: 1px dashed #333; }
-  .car { position: absolute; top: 6px; left: 8px; font-size: 1.5em; transition: left 0.7s ease; }
-  .finish { position: absolute; right: 0; top: 0; bottom: 0; width: 12px; background: repeating-linear-gradient(45deg,#fff,#fff 4px,#000 4px,#000 8px); }
-  .ttt { display: grid; grid-template-columns: repeat(3, 80px); gap: 8px; justify-content: center; margin: 14px 0; }
-  .cell { width: 80px; height: 80px; background: #2d3436; border-radius: 10px; font-size: 2.2em; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-  .cell:hover { background: #636e72; }
-  label { display: block; margin: 6px 0; text-align: left; }
+  button:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(255,107,107,0.35); }
+  button.secondary {
+    background: linear-gradient(135deg, #4ecdc4, #44a8a0);
+  }
+  button.secondary:hover { box-shadow: 0 6px 20px rgba(78,205,196,0.35); }
+  .choices { display: flex; justify-content: center; gap: 10px; margin: 16px 0; flex-wrap: wrap; }
+  .choice {
+    font-size: 2.4em;
+    width: 78px;
+    height: 78px;
+    background: #1e2a44;
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .choice:hover { background: #2a3d5f; transform: scale(1.06); border-color: #4ecdc4; }
+  .scoreboard {
+    background: rgba(255,255,255,0.05);
+    border-radius: 12px;
+    padding: 10px;
+    margin: 10px 0;
+    font-size: 1.05em;
+    line-height: 1.5;
+  }
+  .result {
+    font-size: 1.2em;
+    margin: 10px 0;
+    min-height: 38px;
+    font-weight: 700;
+    color: #ffd93d;
+  }
+  .hands { display: flex; justify-content: space-around; font-size: 3em; margin: 8px 0; }
+  .track {
+    background: #0a0e1a;
+    border: 2px solid #2a3a5a;
+    border-radius: 14px;
+    margin: 12px 0;
+    position: relative;
+    overflow: hidden;
+    min-height: 70px;
+  }
+  .lane { height: 34px; position: relative; border-bottom: 1px dashed #1e2a40; }
+  .lane:last-child { border-bottom: none; }
+  .car {
+    position: absolute;
+    top: 4px;
+    left: 6px;
+    font-size: 1.4em;
+    transition: left 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
+  }
+  .finish {
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 14px;
+    background: repeating-linear-gradient(45deg, #fff 0 4px, #111 4px 8px);
+  }
+  .ttt {
+    display: grid;
+    grid-template-columns: repeat(3, 78px);
+    gap: 8px;
+    justify-content: center;
+    margin: 16px 0;
+  }
+  .cell {
+    width: 78px;
+    height: 78px;
+    background: #1e2a44;
+    border: 2px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    font-size: 2.1em;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .cell:hover { background: #2a3d5f; }
+  label { display: flex; align-items: center; gap: 8px; margin: 8px 0; text-align: left; font-size: 0.95em; }
+  .round-info { font-size: 0.85em; opacity: 0.7; margin-bottom: 6px; }
 </style>
 </head>
 <body>
 <div class="container">
   <h1>✊️ RPS Collection</h1>
-  <p class="subtitle">Local Multiplayer • Race • Tic-Tac-Toe (Minimax AI)</p>
+  <p class="subtitle">Local • Race • Minimax AI • Bonuses</p>
 
   <div class="screen active" id="home">
     <button onclick="startRPS('computer')">RPS vs Computer</button>
     <button class="secondary" onclick="startRPS('local')">RPS Local Multiplayer</button>
-    <button onclick="startTTT('ai')">Tic-Tac-Toe vs AI (Minimax)</button>
+    <button onclick="startTTT('ai')">Tic-Tac-Toe vs AI</button>
     <button class="secondary" onclick="startTTT('local')">Tic-Tac-Toe Local</button>
-    <label><input type="checkbox" id="raceToggle" checked> Show Race Track (RPS)</label>
+    <label><input type="checkbox" id="raceToggle" checked> Race Track</label>
     <label><input type="checkbox" id="reactionToggle"> Reaction Bonus</label>
+    <label><input type="checkbox" id="lizardToggle"> Lizard-Spock mode</label>
   </div>
 
   <div class="screen" id="rps">
+    <div class="round-info" id="roundInfo">Round 1</div>
     <div class="track" id="track"></div>
     <div class="scoreboard" id="scores"></div>
     <div class="hands">
       <div id="h1">?</div>
       <div id="h2">?</div>
     </div>
-    <div class="result" id="rpsResult">Waiting...</div>
-    <div class="choices" id="choiceArea">
-      <div class="choice" onclick="chooseRPS('rock')">✊️</div>
-      <div class="choice" onclick="chooseRPS('paper')">✋️</div>
-      <div class="choice" onclick="chooseRPS('scissors')">✌️</div>
-    </div>
-    <button id="reactBtn" style="display:none; background:#f9ca24; color:#000;" onclick="doReaction()">CLICK!</button>
+    <div class="result" id="rpsResult">Choose!</div>
+    <div class="choices" id="choiceArea"></div>
+    <button id="reactBtn" style="display:none; background:#ffd93d; color:#111;" onclick="doReaction()">CLICK FAST!</button>
     <button class="secondary" onclick="showHome()">Menu</button>
   </div>
 
   <div class="screen" id="ttt">
-    <div class="result" id="tttMsg">Your turn (X)</div>
+    <div class="result" id="tttMsg">Your turn</div>
     <div class="ttt" id="board"></div>
     <button class="secondary" onclick="showHome()">Menu</button>
   </div>
@@ -107,6 +176,16 @@ let choices = [];
 let streaks = [];
 let raceOn = true;
 let reactionOn = false;
+let lizardOn = false;
+let round = 1;
+const icons = { rock:'✊️', paper:'✋️', scissors:'✌️', lizard:'🦎', spock:'🖖' };
+const beats = {
+  rock: ['scissors','lizard'],
+  paper: ['rock','spock'],
+  scissors: ['paper','lizard'],
+  lizard: ['spock','paper'],
+  spock: ['scissors','rock']
+};
 
 function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -114,22 +193,38 @@ function show(id) {
 }
 function showHome() { show('home'); }
 
+function buildChoices() {
+  const area = document.getElementById('choiceArea');
+  area.innerHTML = '';
+  const opts = lizardOn ? ['rock','paper','scissors','lizard','spock'] : ['rock','paper','scissors'];
+  opts.forEach(o => {
+    const d = document.createElement('div');
+    d.className = 'choice';
+    d.textContent = icons[o];
+    d.onclick = () => chooseRPS(o);
+    area.appendChild(d);
+  });
+}
+
 function startRPS(mode) {
   rpsMode = mode;
   raceOn = document.getElementById('raceToggle').checked;
   reactionOn = document.getElementById('reactionToggle').checked;
+  lizardOn = document.getElementById('lizardToggle').checked;
+  round = 1;
   players = mode === 'computer' ? ['You', 'Computer'] : ['Player 1', 'Player 2'];
   if (mode === 'local') {
-    const extra = prompt("How many local players? (2-4)", "2");
-    const n = Math.min(4, Math.max(2, parseInt(extra) || 2));
+    const n = Math.min(4, Math.max(2, parseInt(prompt('How many players? (2-4)', '2')) || 2));
     players = Array.from({length: n}, (_, i) => `Player ${i+1}`);
   }
   streaks = players.map(() => 0);
   choices = [];
   currentTurn = 0;
-  for (let i = 0; i < 4; i++) window['score' + i] = 0;
+  for (let i = 0; i < 6; i++) window['score'+i] = 0;
   buildTrack();
+  buildChoices();
   updateScores();
+  document.getElementById('roundInfo').textContent = 'Round ' + round;
   document.getElementById('rpsResult').textContent = players[0] + "'s turn";
   show('rps');
 }
@@ -138,10 +233,11 @@ function buildTrack() {
   const track = document.getElementById('track');
   track.innerHTML = '';
   track.style.display = raceOn ? 'block' : 'none';
+  const cars = ['🚗','🚙','🚕','🚓','🚐'];
   players.forEach((p, i) => {
     const lane = document.createElement('div');
     lane.className = 'lane';
-    lane.innerHTML = `<div class="car" id="car${i}">${['🚗','🚙','🚕','🚓'][i%4]}</div>`;
+    lane.innerHTML = `<div class="car" id="car${i}">${cars[i%cars.length]}</div>`;
     track.appendChild(lane);
   });
   if (raceOn) {
@@ -154,11 +250,11 @@ function buildTrack() {
 function updateScores() {
   let html = '';
   players.forEach((p, i) => {
-    const score = window['score' + i] || 0;
-    html += `${p}: ${score}<br>`;
+    const s = window['score'+i] || 0;
+    html += `<div>${p}: <strong>${s}</strong></div>`;
     if (raceOn) {
-      const car = document.getElementById('car' + i);
-      if (car) car.style.left = Math.min(420, score * 16) + 'px';
+      const car = document.getElementById('car'+i);
+      if (car) car.style.left = Math.min(400, s * 14) + 'px';
     }
   });
   document.getElementById('scores').innerHTML = html;
@@ -167,61 +263,59 @@ function updateScores() {
 function chooseRPS(choice) {
   choices[currentTurn] = choice;
   if (rpsMode === 'computer' && currentTurn === 0) {
-    const opts = ['rock','paper','scissors'];
-    choices[1] = opts[Math.floor(Math.random()*3)];
+    const opts = lizardOn ? ['rock','paper','scissors','lizard','spock'] : ['rock','paper','scissors'];
+    choices[1] = opts[Math.floor(Math.random()*opts.length)];
     resolveRPS();
     return;
   }
   currentTurn++;
-  if (currentTurn >= Math.min(players.length, 2)) {
+  if (currentTurn >= Math.min(2, players.length)) {
     resolveRPS();
   } else {
-    document.getElementById('rpsResult').textContent = players[currentTurn] + "'s turn (hide screen)";
+    document.getElementById('rpsResult').textContent = players[currentTurn] + "'s turn — hide the screen";
     document.getElementById('h1').textContent = '?';
     document.getElementById('h2').textContent = '?';
   }
 }
 
 function resolveRPS() {
-  const icons = {rock:'✊️', paper:'✋️', scissors:'✌️'};
-  document.getElementById('h1').textContent = icons[choices[0]] || '?';
-  document.getElementById('h2').textContent = icons[choices[1]] || '?';
+  const c1 = choices[0], c2 = choices[1];
+  document.getElementById('h1').textContent = icons[c1] || '?';
+  document.getElementById('h2').textContent = icons[c2] || '?';
 
-  const c1 = choices[0], c2 = choices[1] || choices[0];
   if (c1 === c2) {
-    addScore(0, 1); addScore(1, 1);
+    addScore(0,1); addScore(1,1);
     document.getElementById('rpsResult').textContent = 'Draw! Both +1';
     streaks[0] = streaks[1] = 0;
-  } else if ((c1==='rock'&&c2==='scissors')||(c1==='paper'&&c2==='rock')||(c1==='scissors'&&c2==='paper')) {
-    addScore(0, 2); streaks[0]++; streaks[1]=0;
+  } else if (beats[c1] && beats[c1].includes(c2)) {
+    addScore(0,2); streaks[0]++; streaks[1]=0;
     document.getElementById('rpsResult').textContent = players[0] + ' wins! +2';
-    if (streaks[0] >= 3) { addScore(0,1); document.getElementById('rpsResult').textContent += ' Streak!'; streaks[0]=0; }
+    if (streaks[0] >= 3) { addScore(0,1); document.getElementById('rpsResult').textContent += ' 🔥 Streak!'; streaks[0]=0; }
   } else {
-    addScore(1, 2); streaks[1]++; streaks[0]=0;
+    addScore(1,2); streaks[1]++; streaks[0]=0;
     document.getElementById('rpsResult').textContent = players[1] + ' wins! +2';
-    if (streaks[1] >= 3) { addScore(1,1); document.getElementById('rpsResult').textContent += ' Streak!'; streaks[1]=0; }
+    if (streaks[1] >= 3) { addScore(1,1); document.getElementById('rpsResult').textContent += ' 🔥 Streak!'; streaks[1]=0; }
   }
   updateScores();
+  round++;
+  document.getElementById('roundInfo').textContent = 'Round ' + round;
   currentTurn = 0;
   choices = [];
   if (reactionOn) {
     document.getElementById('reactBtn').style.display = 'block';
-    setTimeout(() => document.getElementById('reactBtn').style.display = 'none', 2000);
+    setTimeout(() => document.getElementById('reactBtn').style.display = 'none', 2200);
   }
 }
 
-function addScore(i, pts) {
-  window['score' + i] = (window['score' + i] || 0) + pts;
-}
-
+function addScore(i, pts) { window['score'+i] = (window['score'+i]||0) + pts; }
 function doReaction() {
-  addScore(0, 1);
+  addScore(0,1);
   document.getElementById('reactBtn').style.display = 'none';
   document.getElementById('rpsResult').textContent += ' +Reaction!';
   updateScores();
 }
 
-// ========== TIC-TAC-TOE WITH MINIMAX ==========
+// Minimax Tic-Tac-Toe (unchanged logic, cleaner calls)
 let board = Array(9).fill('');
 let tttMode = 'local';
 let tttTurn = 'X';
@@ -231,14 +325,13 @@ function startTTT(mode) {
   board = Array(9).fill('');
   tttTurn = 'X';
   renderTTT();
-  document.getElementById('tttMsg').textContent = mode === 'ai' ? 'You are X — AI uses Minimax' : 'X starts';
+  document.getElementById('tttMsg').textContent = mode==='ai' ? 'You are X — Minimax AI' : 'X starts';
   show('ttt');
 }
-
 function renderTTT() {
   const b = document.getElementById('board');
   b.innerHTML = '';
-  board.forEach((c, i) => {
+  board.forEach((c,i) => {
     const d = document.createElement('div');
     d.className = 'cell';
     d.textContent = c;
@@ -246,94 +339,53 @@ function renderTTT() {
     b.appendChild(d);
   });
 }
-
 function moveTTT(i) {
   if (board[i] || getWinner(board)) return;
   board[i] = tttTurn;
   if (tttMode === 'ai' && tttTurn === 'X') {
     tttTurn = 'O';
     renderTTT();
-    if (!getWinner(board) && board.includes('')) {
-      setTimeout(aiMoveMinimax, 300);
-    } else {
-      checkGameOver();
-    }
+    if (!getWinner(board) && board.includes('')) setTimeout(aiMoveMinimax, 280);
+    else checkGameOver();
     return;
   }
-  tttTurn = tttTurn === 'X' ? 'O' : 'X';
+  tttTurn = tttTurn==='X'?'O':'X';
   renderTTT();
   checkGameOver();
 }
-
 function checkGameOver() {
   const w = getWinner(board);
   if (w) document.getElementById('tttMsg').textContent = w + ' wins!';
   else if (!board.includes('')) document.getElementById('tttMsg').textContent = 'Draw!';
 }
-
 function aiMoveMinimax() {
-  const best = minimax(board, 'O');
-  if (best.index !== undefined) {
-    board[best.index] = 'O';
-  }
+  const best = minimax(board.slice(), 'O');
+  if (best.index !== undefined) board[best.index] = 'O';
   tttTurn = 'X';
   renderTTT();
   checkGameOver();
 }
-
 function getWinner(b) {
   const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-  for (let l of lines) {
-    if (b[l[0]] && b[l[0]] === b[l[1]] && b[l[0]] === b[l[2]]) return b[l[0]];
-  }
+  for (let l of lines) if (b[l[0]] && b[l[0]]===b[l[1]] && b[l[0]]===b[l[2]]) return b[l[0]];
   return null;
 }
-
-function minimax(newBoard, player) {
-  const avail = newBoard.map((v, i) => v === '' ? i : null).filter(v => v !== null);
-  const winner = getWinner(newBoard);
-
-  if (winner === 'X') return { score: -10 };
-  if (winner === 'O') return { score: 10 };
-  if (avail.length === 0) return { score: 0 };
-
+function minimax(nb, player) {
+  const avail = nb.map((v,i)=>v===''?i:null).filter(v=>v!==null);
+  const w = getWinner(nb);
+  if (w==='X') return {score:-10};
+  if (w==='O') return {score:10};
+  if (!avail.length) return {score:0};
   const moves = [];
-  for (let i = 0; i < avail.length; i++) {
-    const move = {};
-    move.index = avail[i];
-    newBoard[avail[i]] = player;
-
-    if (player === 'O') {
-      const result = minimax(newBoard, 'X');
-      move.score = result.score;
-    } else {
-      const result = minimax(newBoard, 'O');
-      move.score = result.score;
-    }
-
-    newBoard[avail[i]] = '';
-    moves.push(move);
+  for (let i=0;i<avail.length;i++) {
+    const m = {index:avail[i]};
+    nb[avail[i]] = player;
+    m.score = minimax(nb, player==='O'?'X':'O').score;
+    nb[avail[i]] = '';
+    moves.push(m);
   }
-
-  let bestMove;
-  if (player === 'O') {
-    let bestScore = -Infinity;
-    for (let i = 0; i < moves.length; i++) {
-      if (moves[i].score > bestScore) {
-        bestScore = moves[i].score;
-        bestMove = i;
-      }
-    }
-  } else {
-    let bestScore = Infinity;
-    for (let i = 0; i < moves.length; i++) {
-      if (moves[i].score < bestScore) {
-        bestScore = moves[i].score;
-        bestMove = i;
-      }
-    }
-  }
-  return moves[bestMove];
+  let best = player==='O' ? moves.reduce((a,b)=>a.score>b.score?a:b) : moves.reduce((a,b)=>a.score<b.score?a:b);
+  return best;
 }
 
 showHome();
