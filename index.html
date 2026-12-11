@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Rock Paper Scissors</title>
+<title>Rock Paper Scissors Race</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -17,71 +17,91 @@
     padding: 16px;
   }
   .container {
-    background: rgba(0,0,0,0.78);
+    background: rgba(0,0,0,0.8);
     border-radius: 20px;
-    padding: 28px 24px;
-    max-width: 460px;
+    padding: 20px;
+    max-width: 520px;
     width: 100%;
     text-align: center;
     box-shadow: 0 10px 40px rgba(0,0,0,0.5);
   }
-  h1 { font-size: 1.9em; margin-bottom: 6px; }
-  .subtitle { opacity: 0.75; margin-bottom: 22px; font-size: 0.95em; }
+  h1 { font-size: 1.8em; margin-bottom: 4px; }
+  .subtitle { opacity: 0.75; margin-bottom: 16px; font-size: 0.9em; }
   .screen { display: none; }
   .screen.active { display: block; }
   input, button {
     width: 100%;
-    padding: 13px;
-    margin: 8px 0;
+    padding: 12px;
+    margin: 7px 0;
     border: none;
     border-radius: 12px;
-    font-size: 1.05em;
+    font-size: 1em;
   }
-  button {
-    background: #ff6b6b;
-    color: white;
-    cursor: pointer;
-    font-weight: 600;
-  }
+  button { background: #ff6b6b; color: white; cursor: pointer; font-weight: 600; }
   button:hover { background: #ff4757; }
   button.secondary { background: #4ecdc4; }
   button.secondary:hover { background: #45b7aa; }
-  .choices { display: flex; justify-content: center; gap: 14px; margin: 18px 0; flex-wrap: wrap; }
+  .choices { display: flex; justify-content: center; gap: 12px; margin: 14px 0; flex-wrap: wrap; }
   .choice {
-    font-size: 3em;
-    width: 100px;
-    height: 100px;
-    background: #2d3436;
-    border-radius: 18px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    font-size: 2.8em; width: 90px; height: 90px;
+    background: #2d3436; border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
     cursor: pointer;
-    transition: transform 0.1s;
   }
-  .choice:hover { background: #636e72; transform: scale(1.08); }
-  .scoreboard { font-size: 1.25em; margin: 14px 0; }
-  .result { font-size: 1.4em; margin: 14px 0; min-height: 42px; font-weight: 600; }
-  .hands { display: flex; justify-content: space-around; font-size: 4em; margin: 16px 0; }
-  .info { background: rgba(255,255,255,0.1); padding: 12px; border-radius: 12px; margin: 12px 0; }
-  .room-code { font-size: 1.7em; letter-spacing: 3px; background: #2d3436; padding: 12px; border-radius: 12px; margin: 10px 0; }
-  .note { font-size: 0.85em; opacity: 0.7; margin-top: 16px; }
+  .choice:hover { background: #636e72; transform: scale(1.06); }
+  .scoreboard { font-size: 1.15em; margin: 10px 0; }
+  .result { font-size: 1.3em; margin: 10px 0; min-height: 36px; font-weight: 600; }
+  .hands { display: flex; justify-content: space-around; font-size: 3.5em; margin: 10px 0; }
+
+  .track {
+    background: #1a1a2e;
+    border: 3px solid #444;
+    border-radius: 12px;
+    height: 90px;
+    margin: 12px 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .lane {
+    height: 50%;
+    position: relative;
+    border-bottom: 1px dashed #555;
+  }
+  .lane:last-child { border-bottom: none; }
+  .car {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    font-size: 1.8em;
+    transition: left 0.6s ease;
+  }
+  .finish {
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 12px;
+    background: repeating-linear-gradient(#fff, #fff 6px, #000 6px, #000 12px);
+  }
+  .info { background: rgba(255,255,255,0.1); padding: 10px; border-radius: 10px; margin: 10px 0; }
+  .note { font-size: 0.8em; opacity: 0.7; margin-top: 12px; }
 </style>
 </head>
 <body>
 <div class="container">
-  <h1>✊️ Rock Paper Scissors</h1>
-  <p class="subtitle">Points • Single Player or Online</p>
+  <h1>🏁 RPS Race</h1>
+  <p class="subtitle">Win rounds → move your car forward</p>
 
-  <!-- Home -->
   <div class="screen active" id="home">
     <button onclick="startSingle()">Play vs Computer</button>
-    <button class="secondary" onclick="showOnline()">Play Online with Friends</button>
-    <p class="note">Online mode needs Firebase (optional)</p>
+    <button class="secondary" onclick="showOnline()">Online Tournament</button>
+    <p class="note">Cars move when you win points</p>
   </div>
 
-  <!-- Single Player Game -->
   <div class="screen" id="single">
+    <div class="track">
+      <div class="lane"><div class="car" id="youCar">🚗</div></div>
+      <div class="lane"><div class="car" id="compCar">🚙</div></div>
+      <div class="finish"></div>
+    </div>
     <div class="scoreboard">
       You: <span id="youScore">0</span> &nbsp;|&nbsp; Computer: <span id="compScore">0</span>
     </div>
@@ -95,70 +115,19 @@
       <div class="choice" onclick="playSingle('paper')">✋️</div>
       <div class="choice" onclick="playSingle('scissors')">✌️</div>
     </div>
-    <button class="secondary" onclick="resetSingle()">Reset Score</button>
-    <button onclick="showHome()">Main Menu</button>
+    <button class="secondary" onclick="resetSingle()">Reset</button>
+    <button onclick="showHome()">Menu</button>
   </div>
 
-  <!-- Online Lobby -->
   <div class="screen" id="online">
-    <div class="info">Online mode (needs Firebase config)</div>
-    <input type="text" id="playerName" placeholder="Your Name" maxlength="20">
-    <button onclick="createRoom()">Create Room</button>
-    <button class="secondary" onclick="showJoin()">Join with Code</button>
-    <button onclick="showHome()">Back</button>
-    <p class="note">Add your Firebase config in the code to enable this</p>
-  </div>
-
-  <div class="screen" id="join">
-    <input type="text" id="joinCode" placeholder="Room Code" maxlength="6" style="text-transform:uppercase">
-    <button onclick="joinRoom()">Join</button>
-    <button class="secondary" onclick="showOnline()">Back</button>
-  </div>
-
-  <div class="screen" id="lobby">
-    <div class="info">Room Code:</div>
-    <div class="room-code" id="roomCodeDisplay">------</div>
-    <div id="playersList"></div>
-    <button id="startBtn" onclick="startTournament()" style="display:none;">Start Tournament</button>
-    <button class="secondary" onclick="leaveRoom()">Leave</button>
-  </div>
-
-  <div class="screen" id="game">
-    <div class="info" id="matchInfo">Match</div>
-    <div id="scoreboard"></div>
-    <div class="hands">
-      <div id="hand1">?</div>
-      <div id="hand2">?</div>
-    </div>
-    <div class="result" id="result"></div>
-    <div class="choices" id="choices" style="display:none;">
-      <div class="choice" onclick="choose('rock')">✊️</div>
-      <div class="choice" onclick="choose('paper')">✋️</div>
-      <div class="choice" onclick="choose('scissors')">✌️</div>
-    </div>
-    <button class="secondary" onclick="backToLobby()">Back to Lobby</button>
+    <div class="info">Online needs Firebase config (optional)</div>
+    <button onclick="showHome()">Back to Single Player</button>
   </div>
 </div>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-
 <script>
-// ============ FIREBASE CONFIG (optional for online) ============
-const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  databaseURL: "https://rps-online-52236-default-rtdb.firebaseio.com",
-  projectId: "rps-online-52236",
-  storageBucket: "rps-online-52236.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
-};
-// ===============================================================
-
-let db, roomRef, playerId, roomCode, isHost = false;
-let players = {}, gameState = {};
 let youScore = 0, compScore = 0;
+const WIN_DISTANCE = 380;
 
 function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -166,181 +135,65 @@ function show(id) {
 }
 function showHome() { show('home'); }
 function showOnline() { show('online'); }
-function showJoin() { show('join'); }
 
-// ===== SINGLE PLAYER =====
 function startSingle() {
   youScore = 0; compScore = 0;
-  updateSingleScore();
+  updateCars();
+  updateScore();
   document.getElementById('youHand').textContent = '?';
   document.getElementById('compHand').textContent = '?';
   document.getElementById('singleResult').textContent = 'Choose!';
   show('single');
 }
 
-function updateSingleScore() {
+function updateScore() {
   document.getElementById('youScore').textContent = youScore;
   document.getElementById('compScore').textContent = compScore;
 }
 
+function updateCars() {
+  const youPos = Math.min(WIN_DISTANCE, youScore * 28);
+  const compPos = Math.min(WIN_DISTANCE, compScore * 28);
+  document.getElementById('youCar').style.left = youPos + 'px';
+  document.getElementById('compCar').style.left = compPos + 'px';
+
+  if (youScore >= 12 || compScore >= 12) {
+    const winner = youScore > compScore ? "You" : "Computer";
+    document.getElementById('singleResult').textContent = winner + " wins the race! 🏁";
+  }
+}
+
 function playSingle(choice) {
-  const options = ['rock', 'paper', 'scissors'];
-  const comp = options[Math.floor(Math.random() * 3)];
-  const icons = { rock: '✊️', paper: '✋️', scissors: '✌️' };
+  const options = ['rock','paper','scissors'];
+  const comp = options[Math.floor(Math.random()*3)];
+  const icons = { rock:'✊️', paper:'✋️', scissors:'✌️' };
 
   document.getElementById('youHand').textContent = icons[choice];
   document.getElementById('compHand').textContent = icons[comp];
 
   if (choice === comp) {
     youScore += 1; compScore += 1;
-    document.getElementById('singleResult').textContent = 'Draw! Both +1';
+    document.getElementById('singleResult').textContent = 'Draw! Both move a little';
   } else if (
-    (choice === 'rock' && comp === 'scissors') ||
-    (choice === 'paper' && comp === 'rock') ||
-    (choice === 'scissors' && comp === 'paper')
+    (choice==='rock' && comp==='scissors') ||
+    (choice==='paper' && comp==='rock') ||
+    (choice==='scissors' && comp==='paper')
   ) {
     youScore += 2;
-    document.getElementById('singleResult').textContent = 'You win! +2';
+    document.getElementById('singleResult').textContent = 'You win! Car moves forward 🚗';
   } else {
     compScore += 2;
-    document.getElementById('singleResult').textContent = 'Computer wins! +2';
+    document.getElementById('singleResult').textContent = 'Computer wins!';
   }
-  updateSingleScore();
+  updateScore();
+  updateCars();
 }
 
 function resetSingle() {
   youScore = 0; compScore = 0;
-  updateSingleScore();
-  document.getElementById('singleResult').textContent = 'Score reset!';
-}
-
-// ===== ONLINE (Firebase) =====
-function initFirebase() {
-  if (firebaseConfig.apiKey === "YOUR_API_KEY") {
-    alert("Online mode needs Firebase config.\n\nFor now, use Play vs Computer.");
-    return false;
-  }
-  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-  db = firebase.database();
-  return true;
-}
-
-function createRoom() {
-  if (!initFirebase()) return;
-  const name = document.getElementById('playerName').value.trim() || "Player";
-  roomCode = Math.random().toString(36).substring(2, 8).toUpperCase();
-  playerId = "p" + Date.now();
-  isHost = true;
-  roomRef = db.ref("rooms/" + roomCode);
-  roomRef.set({
-    host: playerId,
-    status: "lobby",
-    players: { [playerId]: { name, score: 0 } }
-  }).then(() => { listenToRoom(); show('lobby'); });
-}
-
-function joinRoom() {
-  if (!initFirebase()) return;
-  roomCode = document.getElementById('joinCode').value.trim().toUpperCase();
-  const name = document.getElementById('playerName').value.trim() || "Player";
-  playerId = "p" + Date.now();
-  roomRef = db.ref("rooms/" + roomCode);
-  roomRef.once("value").then(snap => {
-    if (!snap.exists()) { alert("Room not found"); return; }
-    roomRef.child("players/" + playerId).set({ name, score: 0 });
-    listenToRoom();
-    show('lobby');
-  });
-}
-
-function listenToRoom() {
-  roomRef.on("value", snap => {
-    const data = snap.val();
-    if (!data) return;
-    players = data.players || {};
-    gameState = data.game || {};
-    updateLobby();
-    if (data.status === "playing") { show('game'); updateGame(); }
-  });
-}
-
-function updateLobby() {
-  const list = document.getElementById('playersList');
-  list.innerHTML = "<strong>Players:</strong><br>";
-  Object.values(players).forEach(p => {
-    list.innerHTML += `${p.name} — ${p.score} pts<br>`;
-  });
-  document.getElementById('roomCodeDisplay').textContent = roomCode;
-  document.getElementById('startBtn').style.display = (isHost && Object.keys(players).length >= 2) ? "block" : "none";
-}
-
-function startTournament() {
-  if (!isHost) return;
-  const ids = Object.keys(players);
-  let matches = [];
-  if (ids.length === 2) matches = [[ids[0], ids[1]]];
-  else if (ids.length === 3) matches = [[ids[0], ids[1]], ["bye", ids[2]]];
-  else {
-    const sh = ids.sort(() => Math.random() - 0.5);
-    matches = [[sh[0], sh[1]], [sh[2], sh[3]]];
-  }
-  roomRef.update({ status: "playing", game: { matches, currentMatch: 0, choices: {} } });
-}
-
-function updateGame() {
-  const g = gameState;
-  if (!g.matches) return;
-  const match = g.matches[g.currentMatch];
-  const p1 = match[0] === "bye" ? null : players[match[0]];
-  const p2 = match[1] === "bye" ? null : players[match[1]];
-  document.getElementById('matchInfo').textContent = match.includes("bye")
-    ? "Bye — player advances"
-    : `${p1?.name || "?"} vs ${p2?.name || "?"}`;
-  let sb = "";
-  Object.values(players).forEach(p => sb += `${p.name}: ${p.score}<br>`);
-  document.getElementById('scoreboard').innerHTML = sb;
-  document.getElementById('choices').style.display = (match.includes(playerId) && !match.includes("bye")) ? "flex" : "none";
-}
-
-function choose(choice) {
-  const match = gameState.matches[gameState.currentMatch];
-  if (!match.includes(playerId)) return;
-  roomRef.child("game/choices/" + playerId).set(choice);
-  setTimeout(() => {
-    roomRef.child("game/choices").once("value", snap => {
-      const ch = snap.val() || {};
-      if (ch[match[0]] && ch[match[1]]) resolveMatch(match, ch);
-    });
-  }, 400);
-}
-
-function resolveMatch(match, choices) {
-  const c1 = choices[match[0]], c2 = choices[match[1]];
-  const icons = { rock: "✊️", paper: "✋️", scissors: "✌️" };
-  document.getElementById('hand1').textContent = icons[c1] || "?";
-  document.getElementById('hand2').textContent = icons[c2] || "?";
-
-  if (c1 === c2) {
-    roomRef.child(`players/${match[0]}/score`).transaction(s => (s||0)+1);
-    roomRef.child(`players/${match[1]}/score`).transaction(s => (s||0)+1);
-    document.getElementById('result').textContent = "Draw! Both +1";
-  } else if ((c1==="rock"&&c2==="scissors")||(c1==="paper"&&c2==="rock")||(c1==="scissors"&&c2==="paper")) {
-    roomRef.child(`players/${match[0]}/score`).transaction(s => (s||0)+2);
-    document.getElementById('result').textContent = players[match[0]].name + " wins! +2";
-  } else {
-    roomRef.child(`players/${match[1]}/score`).transaction(s => (s||0)+2);
-    document.getElementById('result').textContent = players[match[1]].name + " wins! +2";
-  }
-  setTimeout(() => { if (isHost) roomRef.child("game/choices").set({}); }, 2000);
-}
-
-function backToLobby() {
-  if (isHost) roomRef.update({ status: "lobby", game: null });
-  show('lobby');
-}
-function leaveRoom() {
-  if (roomRef && playerId) roomRef.child("players/" + playerId).remove();
-  showHome();
+  updateCars();
+  updateScore();
+  document.getElementById('singleResult').textContent = 'Reset!';
 }
 
 showHome();
