@@ -64,12 +64,12 @@
 <body>
 <div class="container">
   <h1>✊️ RPS Collection</h1>
-  <p class="subtitle">Local Multiplayer • Race • Tic-Tac-Toe</p>
+  <p class="subtitle">Local Multiplayer • Race • Tic-Tac-Toe (Minimax AI)</p>
 
   <div class="screen active" id="home">
     <button onclick="startRPS('computer')">RPS vs Computer</button>
     <button class="secondary" onclick="startRPS('local')">RPS Local Multiplayer</button>
-    <button onclick="startTTT('ai')">Tic-Tac-Toe vs AI</button>
+    <button onclick="startTTT('ai')">Tic-Tac-Toe vs AI (Minimax)</button>
     <button class="secondary" onclick="startTTT('local')">Tic-Tac-Toe Local</button>
     <label><input type="checkbox" id="raceToggle" checked> Show Race Track (RPS)</label>
     <label><input type="checkbox" id="reactionToggle"> Reaction Bonus</label>
@@ -93,7 +93,7 @@
   </div>
 
   <div class="screen" id="ttt">
-    <div class="result" id="tttMsg">Your turn</div>
+    <div class="result" id="tttMsg">Your turn (X)</div>
     <div class="ttt" id="board"></div>
     <button class="secondary" onclick="showHome()">Menu</button>
   </div>
@@ -127,7 +127,6 @@ function startRPS(mode) {
   streaks = players.map(() => 0);
   choices = [];
   currentTurn = 0;
-  // reset scores
   for (let i = 0; i < 4; i++) window['score' + i] = 0;
   buildTrack();
   updateScores();
@@ -222,17 +221,20 @@ function doReaction() {
   updateScores();
 }
 
+// ========== TIC-TAC-TOE WITH MINIMAX ==========
 let board = Array(9).fill('');
 let tttMode = 'local';
 let tttTurn = 'X';
+
 function startTTT(mode) {
   tttMode = mode;
   board = Array(9).fill('');
   tttTurn = 'X';
   renderTTT();
-  document.getElementById('tttMsg').textContent = mode === 'ai' ? 'You are X' : 'X starts';
+  document.getElementById('tttMsg').textContent = mode === 'ai' ? 'You are X — AI uses Minimax' : 'X starts';
   show('ttt');
 }
+
 function renderTTT() {
   const b = document.getElementById('board');
   b.innerHTML = '';
@@ -244,37 +246,94 @@ function renderTTT() {
     b.appendChild(d);
   });
 }
+
 function moveTTT(i) {
-  if (board[i] || winner()) return;
+  if (board[i] || getWinner(board)) return;
   board[i] = tttTurn;
   if (tttMode === 'ai' && tttTurn === 'X') {
     tttTurn = 'O';
     renderTTT();
-    if (!winner() && board.includes('')) setTimeout(aiMove, 400);
+    if (!getWinner(board) && board.includes('')) {
+      setTimeout(aiMoveMinimax, 300);
+    } else {
+      checkGameOver();
+    }
     return;
   }
   tttTurn = tttTurn === 'X' ? 'O' : 'X';
   renderTTT();
-  const w = winner();
-  if (w) document.getElementById('tttMsg').textContent = w + ' wins!';
-  else if (!board.includes('')) document.getElementById('tttMsg').textContent = 'Draw';
+  checkGameOver();
 }
-function aiMove() {
-  const empty = board.map((v,i)=>v===''?i:-1).filter(i=>i>=0);
-  if (!empty.length) return;
-  const pick = empty[Math.floor(Math.random()*empty.length)];
-  board[pick] = 'O';
+
+function checkGameOver() {
+  const w = getWinner(board);
+  if (w) document.getElementById('tttMsg').textContent = w + ' wins!';
+  else if (!board.includes('')) document.getElementById('tttMsg').textContent = 'Draw!';
+}
+
+function aiMoveMinimax() {
+  const best = minimax(board, 'O');
+  if (best.index !== undefined) {
+    board[best.index] = 'O';
+  }
   tttTurn = 'X';
   renderTTT();
-  const w = winner();
-  if (w) document.getElementById('tttMsg').textContent = w + ' wins!';
+  checkGameOver();
 }
-function winner() {
+
+function getWinner(b) {
   const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
   for (let l of lines) {
-    if (board[l[0]] && board[l[0]]===board[l[1]] && board[l[0]]===board[l[2]]) return board[l[0]];
+    if (b[l[0]] && b[l[0]] === b[l[1]] && b[l[0]] === b[l[2]]) return b[l[0]];
   }
   return null;
+}
+
+function minimax(newBoard, player) {
+  const avail = newBoard.map((v, i) => v === '' ? i : null).filter(v => v !== null);
+  const winner = getWinner(newBoard);
+
+  if (winner === 'X') return { score: -10 };
+  if (winner === 'O') return { score: 10 };
+  if (avail.length === 0) return { score: 0 };
+
+  const moves = [];
+  for (let i = 0; i < avail.length; i++) {
+    const move = {};
+    move.index = avail[i];
+    newBoard[avail[i]] = player;
+
+    if (player === 'O') {
+      const result = minimax(newBoard, 'X');
+      move.score = result.score;
+    } else {
+      const result = minimax(newBoard, 'O');
+      move.score = result.score;
+    }
+
+    newBoard[avail[i]] = '';
+    moves.push(move);
+  }
+
+  let bestMove;
+  if (player === 'O') {
+    let bestScore = -Infinity;
+    for (let i = 0; i < moves.length; i++) {
+      if (moves[i].score > bestScore) {
+        bestScore = moves[i].score;
+        bestMove = i;
+      }
+    }
+  } else {
+    let bestScore = Infinity;
+    for (let i = 0; i < moves.length; i++) {
+      if (moves[i].score < bestScore) {
+        bestScore = moves[i].score;
+        bestMove = i;
+      }
+    }
+  }
+  return moves[bestMove];
 }
 
 showHome();
